@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Calculator.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="500"
+        x:Class="Calculator.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Calculator">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+        to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <!-- Main Grid -->
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="FontSize" Value="42"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="FontSize" Value="42"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*" Margin="10">
+            <StackPanel Grid.Column="0">
+                <TextBlock Width="300" Height="100" Text="Panel Content" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*,*,*"
+              RowDefinitions="*,*,*,*" Margin="10">
+            <Button Height="70" Width="70" Content="C" Grid.Row="0" Grid.Column="0"/>
+            <Button Height="70" Width="70" Content="±" Grid.Row="0" Grid.Column="1"/>
+            <Button Height="70" Width="70" Content="%" Grid.Row="0" Grid.Column="2"/>
+            <Button Height="70" Width="70" Content="÷" Grid.Row="0" Grid.Column="3"/>
+
+            <Button Height="70" Width="70" Content="7" Grid.Row="1" Grid.Column="0"/>
+            <Button Height="70" Width="70" Content="8" Grid.Row="1" Grid.Column="1"/>
+            <Button Height="70" Width="70" Content="9" Grid.Row="1" Grid.Column="2"/>
+            <Button Height="70" Width="70" Content="×" Grid.Row="1" Grid.Column="3"/>
+
+            <Button Height="70" Width="70" Content="4" Grid.Row="2" Grid.Column="0"/>
+            <Button Height="70" Width="70" Content="5" Grid.Row="2" Grid.Column="1"/>
+            <Button Height="70" Width="70" Content="6" Grid.Row="2" Grid.Column="2"/>
+            <Button Height="70" Width="70" Content="−" Grid.Row="2" Grid.Column="3"/>
+
+            <Button Height="70" Width="70" Content="1" Grid.Row="3" Grid.Column="0"/>
+            <Button Height="70" Width="70" Content="2" Grid.Row="3" Grid.Column="1"/>
+            <Button Height="70" Width="70" Content="3" Grid.Row="3" Grid.Column="2"/>
+            <Button Height="70" Width="70" Content="+" Grid.Row="3" Grid.Column="3"/>
+        </Grid>
+    </Grid>
+
+</Window>
