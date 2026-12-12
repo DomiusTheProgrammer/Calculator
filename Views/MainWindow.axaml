@@ -68,7 +68,7 @@
         <Grid Grid.Row="0"
               ColumnDefinitions="*">
             <StackPanel Grid.Column="0">
-                    <TextBox Classes="Display" Width="320" Height="110" Text="0" VerticalAlignment="Center" CornerRadius="12" VerticalContentAlignment="Center" IsReadOnly="True" Background="White" Foreground="Black" FontSize="60" TextAlignment="Right"/>
+                    <TextBox x:Name="DisplayTextBox" Classes="Display" Width="320" Height="110" Text="100" VerticalAlignment="Center" CornerRadius="12" VerticalContentAlignment="Center" IsReadOnly="True" Background="White" Foreground="Black" FontSize="60" TextAlignment="Right"/>
             </StackPanel>
         </Grid> 
 
@@ -76,7 +76,7 @@
               ColumnDefinitions="*,*,*,*"
               RowDefinitions="*,*,*,*,*" Margin="10,5,10,0">
             <Button Classes="Grey" Height="70" Width="70" Content="C" Grid.Row="0" Grid.Column="0"/>
-            <Button Classes="Grey" Height="70" Width="70" Content="AC" Grid.Row="0" Grid.Column="1"/>
+            <Button Classes="Grey" Height="70" Width="70" Content="AC" Grid.Row="0" Grid.Column="1" Click="ClearScreen" />
             <Button Classes="Grey" Height="70" Width="70" Content="%" Grid.Row="0" Grid.Column="2"/>
             <Button Classes="Blue" Height="70" Width="70" Content="÷" Grid.Row="0" Grid.Column="3"/>
 
