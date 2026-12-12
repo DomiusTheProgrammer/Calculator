@@ -1,8 +1,23 @@
-#Directories
-bin/
-obj/
-.vscode/
-.vs/
+# Build output
+**/bin/
+**/obj/
 
-#Files
+# IDE and user-specific files
+.vs/
+.vscode/
 *.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test and coverage output
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Temporary and OS files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
