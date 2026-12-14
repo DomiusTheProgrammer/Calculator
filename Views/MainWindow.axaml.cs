@@ -15,14 +15,14 @@ public partial class MainWindow : Window
     // Helper class to format character
     private string FormatDisplay(string input)
     {
-        if (input.Length <= 15)
+        if (!decimal.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
             return input;
-        var decimalLength = Math.Min(12, input.Length - 1);
-        var integerLength = input.Substring(1, decimalLength);
-
-        // Format the input string for display in scientific notation if it's too long
-        return $"{input[0]}.{integerLength}e+{input.Length - 1}";
+        var absolute = Math.Abs(value);
+        if (input.Length <= 15 && (absolute == 0 || absolute >= 0.000000001m))
+            return input;
+        return value.ToString("0.#########e+0", CultureInfo.InvariantCulture);
     }
+
 
     // Main window constructor
     public MainWindow()
