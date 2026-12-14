@@ -1,0 +1,3 @@
+<PropertyGroup>
+    <PackageLicenseExpression>PolyForm-Noncommercial-1.0.0</PackageLicenseExpression>
+</PropertyGroup>

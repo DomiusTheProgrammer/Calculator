@@ -8,11 +8,10 @@
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="Easy Calculator"
-        Width="320" Height="520" d:DataContext="vm:MainViewModel">
+        Width="320" Height="520" d:DataContext="vm:MainViewModel" CornerRadius="12">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-        to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <!-- Design-time DataContext for the previewer in an IDE -->
         <vm:MainViewModel />
     </Design.DataContext>
 
@@ -25,20 +24,6 @@
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="CanMaximize" Value="False"/>
             <Setter Property="CanResize" Value="False"/>
-        </Style>
-        <Style Selector="TextBox.Display">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="Black"/>
-        </Style>
-        <Style Selector="TextBox.Display:pointerover">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="Black"/>
-        </Style>
-        <Style Selector="TextBox.Display /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="White"/>
-        </Style>
-        <Style Selector="TextBox.Display:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="White"/>
         </Style>
         <Style Selector="Button.Grey">
             <Setter Property="Background" Value="#BFC1C2"/>
@@ -64,41 +49,50 @@
         </Style>
     </Window.Styles>
 
+    <!-- Main content of the window -->
     <Grid RowDefinitions="Auto,*">
+        <!-- Display area for the current input -->
         <Grid Grid.Row="0"
               ColumnDefinitions="*">
-            <StackPanel Grid.Column="0">
-                    <TextBox x:Name="DisplayTextBox" Classes="Display" Width="320" Height="110" Text="100" VerticalAlignment="Center" CornerRadius="12" VerticalContentAlignment="Center" IsReadOnly="True" Background="White" Foreground="Black" FontSize="60" TextAlignment="Right"/>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Viewbox Height="110" Stretch="Uniform" StretchDirection="DownOnly">
+                    <TextBlock x:Name="DisplayText"
+                    Text="0"
+                    FontSize="60"
+                    Foreground="White"
+                    HorizontalAlignment="Right" Margin="20"/>
+                </Viewbox>    
             </StackPanel>
         </Grid> 
 
+        <!-- Calculator buttons grid -->
         <Grid Grid.Row="1"
               ColumnDefinitions="*,*,*,*"
               RowDefinitions="*,*,*,*,*" Margin="10,5,10,0">
-            <Button Classes="Grey" Height="70" Width="70" Content="C" Grid.Row="0" Grid.Column="0"/>
-            <Button Classes="Grey" Height="70" Width="70" Content="AC" Grid.Row="0" Grid.Column="1" Click="ClearScreen" />
-            <Button Classes="Grey" Height="70" Width="70" Content="%" Grid.Row="0" Grid.Column="2"/>
-            <Button Classes="Blue" Height="70" Width="70" Content="÷" Grid.Row="0" Grid.Column="3"/>
+            <Button Classes="Grey" Height="70" Width="70" Content="⌫ " Grid.Row="0" Grid.Column="0" Click="DeleteLastCharacter"/>
+            <Button Classes="Grey" Height="70" Width="70" Content="C" Grid.Row="0" Grid.Column="1" Click="ClearScreen" />
+            <Button Classes="Grey" Height="70" Width="70" Content="%" Grid.Row="0" Grid.Column="2" Click="CalculatePercentage"/>
+            <Button Classes="Blue" Height="70" Width="70" Content="÷" Grid.Row="0" Grid.Column="3" Click="Divide"/>
 
-            <Button Classes="Normal" Height="70" Width="70" Content="7" Grid.Row="1" Grid.Column="0"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="8" Grid.Row="1" Grid.Column="1"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="9" Grid.Row="1" Grid.Column="2"/>
-            <Button Classes="Blue" Height="70" Width="70" Content="×" Grid.Row="1" Grid.Column="3"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="1" Grid.Row="1" Grid.Column="0" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="2" Grid.Row="1" Grid.Column="1" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="3" Grid.Row="1" Grid.Column="2" Click="Append"/>
+            <Button Classes="Blue" Height="70" Width="70" Content="×" Grid.Row="1" Grid.Column="3" Click="Multiply"/>
 
-            <Button Classes="Normal" Height="70" Width="70" Content="4" Grid.Row="2" Grid.Column="0"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="5" Grid.Row="2" Grid.Column="1"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="6" Grid.Row="2" Grid.Column="2"/>
-            <Button Classes="Blue" Height="70" Width="70" Content="−" Grid.Row="2" Grid.Column="3"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="4" Grid.Row="2" Grid.Column="0" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="5" Grid.Row="2" Grid.Column="1" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="6" Grid.Row="2" Grid.Column="2" Click="Append"/>
+            <Button Classes="Blue" Height="70" Width="70" Content="−" Grid.Row="2" Grid.Column="3" Click="Subtract"/>
 
-            <Button Classes="Normal" Height="70" Width="70" Content="1" Grid.Row="3" Grid.Column="0"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="2" Grid.Row="3" Grid.Column="1"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="3" Grid.Row="3" Grid.Column="2"/>
-            <Button Classes="Blue" Height="70" Width="70" Content="+" Grid.Row="3" Grid.Column="3"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="7" Grid.Row="3" Grid.Column="0" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="8" Grid.Row="3" Grid.Column="1" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="9" Grid.Row="3" Grid.Column="2" Click="Append"/>
+            <Button Classes="Blue" Height="70" Width="70" Content="+" Grid.Row="3" Grid.Column="3" Click="Add" />
 
-            <Button Classes="Normal" Height="70" Width="70" Content="-" Grid.Row="4" Grid.Column="0"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="9" Grid.Row="4" Grid.Column="1"/>
-            <Button Classes="Normal" Height="70" Width="70" Content="᛫" Grid.Row="4" Grid.Column="2"/>
-            <Button Classes="Blue" Height="70" Width="70" Content="=" Grid.Row="4" Grid.Column="3"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="±" Grid.Row="4" Grid.Column="0" Click="ChangeSign"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="0" Grid.Row="4" Grid.Column="1" Click="Append"/>
+            <Button Classes="Normal" Height="70" Width="70" Content="᛫" Grid.Row="4" Grid.Column="2" Click="Append"/>
+            <Button Classes="Blue" Height="70" Width="70" Content="=" Grid.Row="4" Grid.Column="3" Click="Calculate"/>
         </Grid>
     </Grid>
 
