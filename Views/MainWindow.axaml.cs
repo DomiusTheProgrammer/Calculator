@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
-using System.Numerics;
 using Avalonia.Controls;
+using Avalonia.Input;
 
 namespace Calculator.Views;
 
@@ -18,35 +18,46 @@ public partial class MainWindow : Window
         if (!decimal.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
             return input;
         var absolute = Math.Abs(value);
-        if (input.Length <= 15 && (absolute == 0 || absolute >= 0.000000001m))
+        if (input.Length <= 15 && (absolute == 0 || absolute >= 0.000000000000000000001m))
             return input;
-        return value.ToString("0.#########e+0", CultureInfo.InvariantCulture);
+        return value.ToString("0.###############e+0", CultureInfo.InvariantCulture);
     }
-
 
     // Main window constructor
     public MainWindow()
     {
         InitializeComponent();
+        this.AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
 
     // Append a character to the input string
-    public void Append(object sender, Avalonia.Interactivity.RoutedEventArgs e)
+    // 1. Wird vom Button-Click im XAML aufgerufen (Click="Append")
+    public void Append(object? sender, Avalonia.Interactivity.RoutedEventArgs? e)
     {
-        var display = this.FindControl<TextBlock>("DisplayText");
-        if (display is null || sender is not Button button) return;
+        if (sender is not Button button) return;
 
         var key = button.Content?.ToString();
-        if (string.IsNullOrEmpty(key)) return;
+        if (!string.IsNullOrEmpty(key))
+        {
+            Append(key);
+        }
+    }
 
-        if (key == "᛫")
+    // 2. Wird von Button-Click UND OnKeyDown aufgerufen
+    public void Append(string key)
+    {
+        var display = this.FindControl<TextBlock>("DisplayText");
+        if (display is null || string.IsNullOrEmpty(key)) return;
+
+        if (key == "᛫" || key == ",")
         {
             key = ".";
         }
-        if (key == "᛫")
-        {
 
-            if (!_input.Contains("᛫"))
+        if (key == ".")
+        {
+            // Prüft jetzt richtig auf "." statt "᛫"
+            if (_input.Contains("."))
                 return;
             _input = string.IsNullOrEmpty(_input) ? "0." : _input + ".";
         }
@@ -54,7 +65,91 @@ public partial class MainWindow : Window
         {
             _input = _input == "0" ? key : _input + key;
         }
+
         display.Text = FormatDisplay(_input);
+        ShowOperationText(this, null); // 'sender' und 'e' existieren hier nicht, daher 'this, null'
+    }
+
+    // Parameter mit '?' versehen, damit 'null' aus OnKeyDown / Append erlaubt ist
+    public void ShowOperationText(object? sender, Avalonia.Interactivity.RoutedEventArgs? e)
+    {
+        var result = _leftValue.HasValue
+            ? $"{FormatDisplay(_leftValue.Value.ToString(CultureInfo.InvariantCulture))} {_operator}"
+            : "";
+        InputTextBox.Text = result;
+    }
+
+    public void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Back:
+                DeleteLastCharacter(sender, null);
+                break;
+            case Key.D1:
+            case Key.NumPad1:
+                Append("1");
+                break;
+            case Key.D2:
+            case Key.NumPad2:
+                Append("2");
+                break;
+            case Key.D3:
+            case Key.NumPad3:
+                Append("3");
+                break;
+            case Key.D4:
+            case Key.NumPad4:
+                Append("4");
+                break;
+            case Key.D5:
+            case Key.NumPad5:
+                Append("5");
+                break;
+            case Key.D6:
+            case Key.NumPad6:
+                Append("6");
+                break;
+            case Key.D7:
+            case Key.NumPad7:
+                Append("7");
+                break;
+            case Key.D8:
+            case Key.NumPad8:
+                Append("8");
+                break;
+            case Key.D9:
+            case Key.NumPad9:
+                Append("9");
+                break;
+            case Key.D0:
+            case Key.NumPad0:
+                Append("0");
+                break;
+            case Key.OemPeriod:
+            case Key.Decimal:
+                Append(".");
+                break;
+            case Key.Add:
+            case Key.OemPlus:
+                Add(sender, e);
+                break;
+            case Key.Subtract:
+            case Key.OemMinus:
+                Subtract(sender, e);
+                break;
+            case Key.Divide:
+            case Key.D:
+                Divide(sender, e);
+                break;
+            case Key.Multiply:
+            case Key.M: // Typically the '*' key on the main keyboard
+                Multiply(sender, e);
+                break;
+            case Key.Enter:
+                Calculate(sender, e);
+                break;
+        }
     }
 
     // Add the current input to the left value
@@ -65,6 +160,7 @@ public partial class MainWindow : Window
         _input = "";
 
         DisplayText.Text = "+";
+        ShowOperationText(sender, e);
     }
 
     // Subtract the current input from the left value
@@ -75,6 +171,7 @@ public partial class MainWindow : Window
         _input = "";
 
         DisplayText.Text = "−";
+        ShowOperationText(sender, e);
     }
 
     // Multiply the current input by the left value
@@ -85,6 +182,7 @@ public partial class MainWindow : Window
         _input = "";
 
         DisplayText.Text = "×";
+        ShowOperationText(sender, e);
     }
 
     // Divide the current input by the left value
@@ -95,6 +193,7 @@ public partial class MainWindow : Window
         _input = "";
 
         DisplayText.Text = "÷";
+        ShowOperationText(sender, e);
     }
 
     // Change the sign of the current input
@@ -113,6 +212,7 @@ public partial class MainWindow : Window
         value /= 100;
         _input = value.ToString();
         DisplayText.Text = FormatDisplay(_input);
+        ShowOperationText(sender, e);
     }
 
     // Clear the current input and reset the display to 0
@@ -140,27 +240,54 @@ public partial class MainWindow : Window
         if (_leftValue is null || string.IsNullOrWhiteSpace(_input))
             return;
 
-        var rightValue = Decimal.Parse(_input);
-
-        var result = _operator switch
+        try
         {
-            "+" => _leftValue.Value + rightValue,
-            "−" => _leftValue.Value - rightValue,
-            "×" => _leftValue.Value * rightValue,
-            "÷" => rightValue == 0
-                ? throw new DivideByZeroException()
-                : _leftValue.Value / rightValue,
-            _ => rightValue
-        };
+            // Important: Use InvariantCulture because you are using "." as the decimal separator
+            var rightValue = decimal.Parse(_input, CultureInfo.InvariantCulture);
 
-        _input = result.ToString();
+            var result = _operator switch
+            {
+                "+" => _leftValue.Value + rightValue,
+                "−" => _leftValue.Value - rightValue,
+                "×" => _leftValue.Value * rightValue,
+                "÷" => rightValue == 0
+                    ? throw new DivideByZeroException()
+                    : _leftValue.Value / rightValue,
+                _ => rightValue
+            };
+
+            // Manual check for underflow (in multiplication or division, the result becomes 0 even though no 0 was involved)
+            if (result == 0m && (_operator == "×" || _operator == "÷") && _leftValue.Value != 0m && rightValue != 0m)
+            {
+                ShowError("Error: Underflow");
+                return;
+            }
+
+            _input = result.ToString(CultureInfo.InvariantCulture);
+            _leftValue = null;
+            _operator = "";
+            DisplayText.Text = FormatDisplay(_input);
+            ShowOperationText(sender, e);
+        }
+        catch (OverflowException)
+        {
+            ShowError("Error: Overflow");
+        }
+        catch (DivideByZeroException)
+        {
+            ShowError("Error: Division by zero");
+        }
+    }
+
+    // Helpmethod to show error and reset state
+    private void ShowError(string message)
+    {
+        DisplayText.Text = message;
+        InputTextBox.Text = "";
+        _input = "0";
         _leftValue = null;
         _operator = "";
-        DisplayText.Text = FormatDisplay(_input);
-        _operator = "";
     }
 
-    private void Button_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-    }
+
 }
