@@ -19,11 +19,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Version ermitteln
+      - name: Get version from tag
         shell: bash
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
-      - name: Windows x64 bauen
+      - name: Build Windows x64
         run: |
           dotnet publish Calculator.csproj \
             -c Release \
@@ -33,7 +33,7 @@ jobs:
             -p:Version="${VERSION}" \
             -o publish/win-x64
 
-      - name: Linux x64 bauen
+      - name: Build Linux x64 
         run: |
           dotnet publish Calculator.csproj \
             -c Release \
@@ -43,17 +43,17 @@ jobs:
             -p:Version="${VERSION}" \
             -o publish/linux-x64
 
-      - name: Linux-Datei ausführbar machen
+      - name: Make Linux file executable
         run: chmod +x publish/linux-x64/Calculator
 
-      - name: Archive erstellen
+      - name: Create archives
         run: |
           cd publish/win-x64
           zip -r "../../Calculator-${VERSION}-win-x64.zip" .
           cd ../linux-x64
           tar -czf "../../Calculator-${VERSION}-linux-x64.tar.gz" .
 
-      - name: GitHub Release erstellen
+      - name: Create GitHub release 
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
