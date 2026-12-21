@@ -12,6 +12,8 @@ public partial class MainWindow : Window
     private string _operator = "";
     private decimal? _leftValue;
 
+    private bool _isOperatorPressed;
+
     // Helper class to format character
     private string FormatDisplay(string input)
     {
@@ -26,8 +28,15 @@ public partial class MainWindow : Window
     // Main window constructor
     public MainWindow()
     {
-        InitializeComponent();
-        this.AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        try
+        {
+            InitializeComponent();
+            this.AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error initializing MainWindow: {ex.Message}");
+        }
     }
 
     // Append a character to the input string
@@ -56,7 +65,6 @@ public partial class MainWindow : Window
 
         if (key == ".")
         {
-            // Prüft jetzt richtig auf "." statt "᛫"
             if (_input.Contains("."))
                 return;
             _input = string.IsNullOrEmpty(_input) ? "0." : _input + ".";
@@ -81,74 +89,91 @@ public partial class MainWindow : Window
 
     public void OnKeyDown(object sender, KeyEventArgs e)
     {
-        switch (e.Key)
+        try
         {
-            case Key.Back:
-                DeleteLastCharacter(sender, null);
-                break;
-            case Key.D1:
-            case Key.NumPad1:
-                Append("1");
-                break;
-            case Key.D2:
-            case Key.NumPad2:
-                Append("2");
-                break;
-            case Key.D3:
-            case Key.NumPad3:
-                Append("3");
-                break;
-            case Key.D4:
-            case Key.NumPad4:
-                Append("4");
-                break;
-            case Key.D5:
-            case Key.NumPad5:
-                Append("5");
-                break;
-            case Key.D6:
-            case Key.NumPad6:
-                Append("6");
-                break;
-            case Key.D7:
-            case Key.NumPad7:
-                Append("7");
-                break;
-            case Key.D8:
-            case Key.NumPad8:
-                Append("8");
-                break;
-            case Key.D9:
-            case Key.NumPad9:
-                Append("9");
-                break;
-            case Key.D0:
-            case Key.NumPad0:
-                Append("0");
-                break;
-            case Key.OemPeriod:
-            case Key.Decimal:
-                Append(".");
-                break;
-            case Key.Add:
-            case Key.OemPlus:
-                Add(sender, e);
-                break;
-            case Key.Subtract:
-            case Key.OemMinus:
-                Subtract(sender, e);
-                break;
-            case Key.Divide:
-            case Key.D:
-                Divide(sender, e);
-                break;
-            case Key.Multiply:
-            case Key.M: // Typically the '*' key on the main keyboard
-                Multiply(sender, e);
-                break;
-            case Key.Enter:
-                Calculate(sender, e);
-                break;
+            switch (e.Key)
+            {
+                case Key.Back:
+                    DeleteLastCharacter(sender, null);
+                    break;
+                case Key.D1:
+                case Key.NumPad1:
+                    Append("1");
+                    break;
+                case Key.D2:
+                case Key.NumPad2:
+                    Append("2");
+                    break;
+                case Key.D3:
+                case Key.NumPad3:
+                    Append("3");
+                    break;
+                case Key.D4:
+                case Key.NumPad4:
+                    Append("4");
+                    break;
+                case Key.D5:
+                case Key.NumPad5:
+                    Append("5");
+                    break;
+                case Key.D6:
+                case Key.NumPad6:
+                    Append("6");
+                    break;
+                case Key.D7:
+                case Key.NumPad7:
+                    Append("7");
+                    break;
+                case Key.D8:
+                case Key.NumPad8:
+                    Append("8");
+                    break;
+                case Key.D9:
+                case Key.NumPad9:
+                    Append("9");
+                    break;
+                case Key.D0:
+                case Key.NumPad0:
+                    Append("0");
+                    break;
+                case Key.OemPeriod:
+                case Key.Decimal:
+                    Append(".");
+                    break;
+                case Key.Add:
+                case Key.OemPlus:
+                    Add(sender, e);
+                    break;
+                case Key.Subtract:
+                case Key.OemMinus:
+                    Subtract(sender, e);
+                    break;
+                case Key.Divide:
+                case Key.D:
+                    Divide(sender, e);
+                    break;
+                case Key.Multiply:
+                case Key.M: // Typically the '*' key on the main keyboard
+                    Multiply(sender, e);
+                    break;
+                case Key.C:
+                case Key.Escape:
+                    ClearScreen(sender, e);
+                    break;
+                case Key.S:
+                    ChangeSign(sender, e);
+                    break;
+                case Key.P:
+                    CalculatePercentage(sender, e);
+                    break;
+                case Key.Enter:
+                    Calculate(sender, e);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error handling key down: {ex.Message}");
         }
     }
 

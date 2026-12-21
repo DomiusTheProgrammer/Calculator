@@ -8,7 +8,7 @@
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="Easy Calculator"
-        Width="320" Height="520" d:DataContext="vm:MainViewModel" CornerRadius="12">
+        Width="320" Height="520" CornerRadius="12">
 
     <Design.DataContext>
         <!-- Design-time DataContext for the previewer in an IDE -->
