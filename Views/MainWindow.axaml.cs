@@ -55,6 +55,11 @@ public partial class MainWindow : Window
     // 2. Wird von Button-Click UND OnKeyDown aufgerufen
     public void Append(string key)
     {
+        if (_isOperatorPressed)
+        {
+            _input = "";
+            _isOperatorPressed = false;
+        }
         var display = this.FindControl<TextBlock>("DisplayText");
         if (display is null || string.IsNullOrEmpty(key)) return;
 
@@ -143,18 +148,22 @@ public partial class MainWindow : Window
                 case Key.Add:
                 case Key.OemPlus:
                     Add(sender, e);
+                    _isOperatorPressed = true;
                     break;
                 case Key.Subtract:
                 case Key.OemMinus:
                     Subtract(sender, e);
+                    _isOperatorPressed = true;
                     break;
                 case Key.Divide:
                 case Key.D:
                     Divide(sender, e);
+                    _isOperatorPressed = true;
                     break;
                 case Key.Multiply:
                 case Key.M: // Typically the '*' key on the main keyboard
                     Multiply(sender, e);
+                    _isOperatorPressed = true;
                     break;
                 case Key.C:
                 case Key.Escape:
@@ -165,6 +174,7 @@ public partial class MainWindow : Window
                     break;
                 case Key.P:
                     CalculatePercentage(sender, e);
+                    _isOperatorPressed = true;
                     break;
                 case Key.Enter:
                     Calculate(sender, e);
@@ -180,9 +190,13 @@ public partial class MainWindow : Window
     // Add the current input to the left value
     public void Add(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        _leftValue = Decimal.Parse(_input);
+        if (_isOperatorPressed) return;
+
+        if (!decimal.TryParse(_input, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) return;
+        _leftValue = value;
         _operator = "+";
         _input = "";
+        _isOperatorPressed = true;
 
         DisplayText.Text = "+";
         ShowOperationText(sender, e);
@@ -191,9 +205,13 @@ public partial class MainWindow : Window
     // Subtract the current input from the left value
     public void Subtract(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        _leftValue = Decimal.Parse(_input);
+        if (_isOperatorPressed) return;
+
+        if (!decimal.TryParse(_input, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) return;
+        _leftValue = value;
         _operator = "−";
         _input = "";
+        _isOperatorPressed = true;
 
         DisplayText.Text = "−";
         ShowOperationText(sender, e);
@@ -202,9 +220,13 @@ public partial class MainWindow : Window
     // Multiply the current input by the left value
     public void Multiply(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        _leftValue = Decimal.Parse(_input);
+        if (_isOperatorPressed) return;
+
+        if (!decimal.TryParse(_input, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) return;
+        _leftValue = value;
         _operator = "×";
         _input = "";
+        _isOperatorPressed = true;
 
         DisplayText.Text = "×";
         ShowOperationText(sender, e);
@@ -213,9 +235,13 @@ public partial class MainWindow : Window
     // Divide the current input by the left value
     public void Divide(object sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        _leftValue = Decimal.Parse(_input);
+        if (_isOperatorPressed) return;
+
+        if (!decimal.TryParse(_input, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) return;
+        _leftValue = value;
         _operator = "÷";
         _input = "";
+        _isOperatorPressed = true;
 
         DisplayText.Text = "÷";
         ShowOperationText(sender, e);
@@ -270,6 +296,7 @@ public partial class MainWindow : Window
             // Important: Use InvariantCulture because you are using "." as the decimal separator
             var rightValue = decimal.Parse(_input, CultureInfo.InvariantCulture);
 
+
             var result = _operator switch
             {
                 "+" => _leftValue.Value + rightValue,
@@ -280,6 +307,7 @@ public partial class MainWindow : Window
                     : _leftValue.Value / rightValue,
                 _ => rightValue
             };
+
 
             // Manual check for underflow (in multiplication or division, the result becomes 0 even though no 0 was involved)
             if (result == 0m && (_operator == "×" || _operator == "÷") && _leftValue.Value != 0m && rightValue != 0m)
